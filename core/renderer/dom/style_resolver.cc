@@ -2670,6 +2670,33 @@ bool StyleResolver::ComputeStyleDiff(
           new_style.MarkChanged(kPropertyIDTextDecorationColor);
           changed = true;
         }
+        if (n.text_decoration_thickness != o.text_decoration_thickness) {
+          if (!n.text_decoration_thickness.has_value() &&
+              o.text_decoration_thickness.has_value()) {
+            new_style.MarkReset(kPropertyIDTextDecorationThickness);
+          } else {
+            new_style.MarkChanged(kPropertyIDTextDecorationThickness);
+          }
+          changed = true;
+        }
+        if (n.text_decoration_width != o.text_decoration_width) {
+          if (!n.text_decoration_width.has_value() &&
+              o.text_decoration_width.has_value()) {
+            new_style.MarkReset(kPropertyIDXTextDecorationWidth);
+          } else {
+            new_style.MarkChanged(kPropertyIDXTextDecorationWidth);
+          }
+          changed = true;
+        }
+        if (n.text_decoration_gap != o.text_decoration_gap) {
+          if (!n.text_decoration_gap.has_value() &&
+              o.text_decoration_gap.has_value()) {
+            new_style.MarkReset(kPropertyIDXTextDecorationGap);
+          } else {
+            new_style.MarkChanged(kPropertyIDXTextDecorationGap);
+          }
+          changed = true;
+        }
         changed |= DiffOptionalAndMark(
             new_style, n.text_shadow, o.text_shadow,
             SharedDefaultProvider<

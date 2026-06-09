@@ -174,6 +174,11 @@ bool HasChanged(const starlight::ComputedCSSStyle& style, CSSPropertyID id) {
       id);
 }
 
+bool HasReset(const starlight::ComputedCSSStyle& style, CSSPropertyID id) {
+  return const_cast<starlight::ComputedCSSStyle&>(style).GetResetBitset().Has(
+      id);
+}
+
 void ExpectResolvedVariable(starlight::ComputedCSSStyle& style,
                             const char* name, const char* expected) {
   style.FinalizeCustomProperties();
@@ -2436,6 +2441,12 @@ TEST_F(CSSPatchingTest,
       CSSPropertyID::kPropertyIDColor,
       CSSValue(static_cast<uint32_t>(0xff0000ff), CSSValuePattern::NUMBER),
       false);
+  new_style.SetValue(CSSPropertyID::kPropertyIDTextDecorationThickness,
+                     CSSValue(2.0, CSSValuePattern::PX), false);
+  new_style.SetValue(CSSPropertyID::kPropertyIDXTextDecorationWidth,
+                     CSSValue(8.0, CSSValuePattern::PX), false);
+  new_style.SetValue(CSSPropertyID::kPropertyIDXTextDecorationGap,
+                     CSSValue(4.0, CSSValuePattern::PX), false);
   new_style.SetValue(CSSPropertyID::kPropertyIDXPlaceholderFontSize,
                      CSSValue(18, CSSValuePattern::PX), false);
   new_style.SetCustomProperty(base::String("--accent"),
@@ -2449,7 +2460,70 @@ TEST_F(CSSPatchingTest,
   EXPECT_TRUE(HasChanged(new_style, CSSPropertyID::kPropertyIDOpacity));
   EXPECT_TRUE(HasChanged(new_style, CSSPropertyID::kPropertyIDColor));
   EXPECT_TRUE(
+      HasChanged(new_style, CSSPropertyID::kPropertyIDTextDecorationThickness));
+  EXPECT_TRUE(
+      HasChanged(new_style, CSSPropertyID::kPropertyIDXTextDecorationWidth));
+  EXPECT_TRUE(
+      HasChanged(new_style, CSSPropertyID::kPropertyIDXTextDecorationGap));
+  EXPECT_TRUE(
       HasChanged(new_style, CSSPropertyID::kPropertyIDXPlaceholderFontSize));
+}
+
+TEST_F(CSSPatchingTest,
+       NewStylingComputeStyleDiffResetsTextDecorationThickness) {
+  auto page = CreatePageRoot(16.0);
+  auto element = manager->CreateFiberView();
+  page->InsertNode(element);
+
+  starlight::ComputedCSSStyle old_style(*manager->platform_computed_css());
+  old_style.SetValue(CSSPropertyID::kPropertyIDTextDecorationThickness,
+                     CSSValue(2.0, CSSValuePattern::PX), false);
+  old_style.ClearChanged();
+  old_style.ClearReset();
+
+  starlight::ComputedCSSStyle new_style(*manager->platform_computed_css());
+  new_style.CopyFrom(old_style);
+  new_style.ResetValue(CSSPropertyID::kPropertyIDTextDecorationThickness);
+  new_style.ClearChanged();
+  new_style.ClearReset();
+
+  EXPECT_TRUE(element->style_resolver_.ComputeStyleDiff(new_style, old_style));
+  EXPECT_FALSE(
+      HasChanged(new_style, CSSPropertyID::kPropertyIDTextDecorationThickness));
+  EXPECT_TRUE(
+      HasReset(new_style, CSSPropertyID::kPropertyIDTextDecorationThickness));
+}
+
+TEST_F(CSSPatchingTest,
+       NewStylingComputeStyleDiffResetsTextDecorationPatternLengths) {
+  auto page = CreatePageRoot(16.0);
+  auto element = manager->CreateFiberView();
+  page->InsertNode(element);
+
+  starlight::ComputedCSSStyle old_style(*manager->platform_computed_css());
+  old_style.SetValue(CSSPropertyID::kPropertyIDXTextDecorationWidth,
+                     CSSValue(8.0, CSSValuePattern::PX), false);
+  old_style.SetValue(CSSPropertyID::kPropertyIDXTextDecorationGap,
+                     CSSValue(4.0, CSSValuePattern::PX), false);
+  old_style.ClearChanged();
+  old_style.ClearReset();
+
+  starlight::ComputedCSSStyle new_style(*manager->platform_computed_css());
+  new_style.CopyFrom(old_style);
+  new_style.ResetValue(CSSPropertyID::kPropertyIDXTextDecorationWidth);
+  new_style.ResetValue(CSSPropertyID::kPropertyIDXTextDecorationGap);
+  new_style.ClearChanged();
+  new_style.ClearReset();
+
+  EXPECT_TRUE(element->style_resolver_.ComputeStyleDiff(new_style, old_style));
+  EXPECT_FALSE(
+      HasChanged(new_style, CSSPropertyID::kPropertyIDXTextDecorationWidth));
+  EXPECT_TRUE(
+      HasReset(new_style, CSSPropertyID::kPropertyIDXTextDecorationWidth));
+  EXPECT_FALSE(
+      HasChanged(new_style, CSSPropertyID::kPropertyIDXTextDecorationGap));
+  EXPECT_TRUE(
+      HasReset(new_style, CSSPropertyID::kPropertyIDXTextDecorationGap));
 }
 
 TEST_F(CSSPatchingTest,

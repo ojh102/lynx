@@ -83,6 +83,58 @@ TEST(ComputedCSSStyleTest, ResetClearsOptionalStateAndDirtyBits) {
   EXPECT_TRUE(style.IsClean());
 }
 
+TEST(ComputedCSSStyleTest, StoresTextDecorationExtensionValues) {
+  starlight::ComputedCSSStyle style{1.f, 1.f};
+
+  EXPECT_TRUE(style.SetValue(CSSPropertyID::kPropertyIDTextDecorationThickness,
+                             CSSValue(2.0, CSSValuePattern::PX), false));
+  ASSERT_TRUE(style.text_attributes_.has_value());
+  ASSERT_TRUE(style.text_attributes_->text_decoration_thickness.has_value());
+  EXPECT_FLOAT_EQ(*style.text_attributes_->text_decoration_thickness, 2.f);
+
+  EXPECT_TRUE(style.SetValue(CSSPropertyID::kPropertyIDXTextDecorationWidth,
+                             CSSValue(8.0, CSSValuePattern::PX), false));
+  ASSERT_TRUE(style.text_attributes_->text_decoration_width.has_value());
+  EXPECT_FLOAT_EQ(*style.text_attributes_->text_decoration_width, 8.f);
+
+  EXPECT_TRUE(style.SetValue(CSSPropertyID::kPropertyIDXTextDecorationGap,
+                             CSSValue(4.0, CSSValuePattern::PX), false));
+  ASSERT_TRUE(style.text_attributes_->text_decoration_gap.has_value());
+  EXPECT_FLOAT_EQ(*style.text_attributes_->text_decoration_gap, 4.f);
+
+  EXPECT_TRUE(
+      style.ResetValue(CSSPropertyID::kPropertyIDTextDecorationThickness));
+  EXPECT_FALSE(style.text_attributes_->text_decoration_thickness.has_value());
+
+  EXPECT_TRUE(style.ResetValue(CSSPropertyID::kPropertyIDXTextDecorationWidth));
+  EXPECT_FALSE(style.text_attributes_->text_decoration_width.has_value());
+
+  EXPECT_TRUE(style.ResetValue(CSSPropertyID::kPropertyIDXTextDecorationGap));
+  EXPECT_FALSE(style.text_attributes_->text_decoration_gap.has_value());
+}
+
+TEST(ComputedCSSStyleTest, RejectsInvalidTextDecorationExtensionValues) {
+  starlight::ComputedCSSStyle style{1.f, 1.f};
+
+  EXPECT_FALSE(style.SetValue(CSSPropertyID::kPropertyIDTextDecorationThickness,
+                              CSSValue(-1.0, CSSValuePattern::PX), false));
+  ASSERT_TRUE(style.text_attributes_.has_value());
+  EXPECT_FALSE(style.text_attributes_->text_decoration_thickness.has_value());
+
+  EXPECT_FALSE(style.SetValue(CSSPropertyID::kPropertyIDXTextDecorationWidth,
+                              CSSValue(-1.0, CSSValuePattern::PX), false));
+  EXPECT_FALSE(style.text_attributes_->text_decoration_width.has_value());
+
+  EXPECT_FALSE(style.SetValue(CSSPropertyID::kPropertyIDXTextDecorationGap,
+                              CSSValue(-1.0, CSSValuePattern::PX), false));
+  EXPECT_FALSE(style.text_attributes_->text_decoration_gap.has_value());
+
+  EXPECT_TRUE(style.SetValue(CSSPropertyID::kPropertyIDXTextDecorationGap,
+                             CSSValue(0.0, CSSValuePattern::PX), false));
+  ASSERT_TRUE(style.text_attributes_->text_decoration_gap.has_value());
+  EXPECT_FLOAT_EQ(*style.text_attributes_->text_decoration_gap, 0.f);
+}
+
 TEST(ComputedCSSStyleTest, IsPlatformPropertyMatchesGetterSurface) {
   EXPECT_TRUE(starlight::ComputedCSSStyle::IsPlatformProperty(
       CSSPropertyID::kPropertyIDOpacity));
