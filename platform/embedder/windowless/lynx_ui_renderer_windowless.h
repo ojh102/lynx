@@ -34,6 +34,7 @@ class LynxUIRendererWindowless : public LynxUIRenderer,
   void SetFrame(float x, float y, float width, float height) override;
 
   void Reset() override;
+  void SetUseTextureBackend(bool use_texture_backend) override;
 
   void OnEnterForeground() override;
 

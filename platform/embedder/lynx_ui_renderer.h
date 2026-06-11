@@ -50,6 +50,8 @@ class LynxUIRenderer {
 
   virtual void Reset() {}
 
+  virtual void SetUseTextureBackend(bool use_texture_backend) {}
+
   virtual void OnEnterForeground() = 0;
 
   virtual void OnEnterBackground() = 0;

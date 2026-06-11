@@ -14,6 +14,7 @@
 #include "clay/lynx_adaptor/native_view_service_desktop.h"
 #include "clay/lynx_adaptor/resource_loader_embedder.h"
 #include "clay/net/loader/resource_loader_creator_service.h"
+#include "clay/ui/component/page_view.h"
 #include "clay/ui/component/view_context.h"
 #include "core/base/threading/task_runner_manufactor.h"
 #include "platform/embedder/public/capi/lynx_generic_resource_fetcher_capi.h"
@@ -181,6 +182,15 @@ void LynxUIRendererWindowless::Reset() {
           static_cast<clay::ViewContext*>(headless_engine_->GetViewContext())) {
     vc->ResetPageView();
   }
+}
+
+void LynxUIRendererWindowless::SetUseTextureBackend(bool use_texture_backend) {
+  auto* view_context =
+      static_cast<clay::ViewContext*>(headless_engine_->GetViewContext());
+  if (!view_context || !view_context->GetPageView()) {
+    return;
+  }
+  view_context->GetPageView()->SetUseTextureBackend(use_texture_backend);
 }
 
 void LynxUIRendererWindowless::OnEnterForeground() {
